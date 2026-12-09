@@ -1,5 +1,5 @@
-from src.models.classes import Mago, Guerreiro, Arqueiro
-from src.models.estudante import Estudante
+from projeto_final.src.models.classes import Mago, Guerreiro, Arqueiro
+from projeto_final.src.models.estudante import Estudante
 
 
 def test_modelos_mago():

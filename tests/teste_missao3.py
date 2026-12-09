@@ -1,4 +1,4 @@
-from src.missoes.missao3 import Aventureiro, Jogo as JogoEldoria
+from projeto_final.src.missoes.missao3 import Aventureiro, Jogo as JogoEldoria
 
 
 def test_eldoria_opcao_invalida_nao_perde_vida(monkeypatch):
