@@ -17,7 +17,6 @@
   <body class="bg-[#10172a] text-[#f1ebdd] font-['Inter']">
     <main id="app" class="fundo-eldoria min-h-screen">
 
-      <!-- TELA 1: MENU -->
       <section v-if="tela === 'menu'" class="hero min-h-screen px-6 text-center">
         <div class="hero-content flex-col max-w-2xl">
           <div class="w-16 h-16 mb-4 flex items-center justify-center text-[#dcc58e] border border-[#dcc58e]/40 rotate-45 bg-[#dcc58e]/10"><span class="-rotate-45 text-2xl">✦</span></div>
@@ -34,7 +33,6 @@
         </div>
       </section>
 
-      <!-- TELAS 2 A 5 (COM CABEÇALHO UNIFICADO) -->
       <section v-else class="container mx-auto max-w-6xl min-h-screen px-6 py-16">
         <div class="flex justify-between items-center mb-10">
           <div>
@@ -44,7 +42,6 @@
           <button @click="irPara(topo.voltar)" class="btn btn-ghost text-[#c7a96b] uppercase text-xs">← Voltar</button>
         </div>
 
-        <!-- TELA 2: MISSÕES -->
         <div v-if="tela === 'missoes'" class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div v-for="(m, i) in missoes" :key="m.num" class="card bg-[#1b2338]/90 border border-[#514937] shadow-xl">
             <div class="card-body justify-between">
@@ -59,7 +56,6 @@
           </div>
         </div>
 
-        <!-- TELA 3: CLASSES -->
         <div v-if="tela === 'classes'">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div v-for="c in classes" :key="c.nome" @click="classeSel = c.nome" class="card bg-[#1b2338]/90 border cursor-pointer shadow-xl" :class="classeSel === c.nome ? 'border-[#dcc58e] bg-[#252e45]' : 'border-[#514937]'">
@@ -84,7 +80,6 @@
           </div>
         </div>
 
-        <!-- TELA 4: DESAFIO -->
         <div v-if="tela === 'desafio'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="card lg:col-span-4 bg-[#1b2338]/90 border border-[#514937] shadow-xl">
             <div class="card-body items-center justify-center text-center">
@@ -127,7 +122,6 @@
           </div>
         </div>
 
-        <!-- TELA 5: COMBATE -->
         <div v-if="tela === 'combate'">
           <div class="stats stats-vertical md:stats-horizontal w-full bg-[#1b2338]/90 border border-[#514937] shadow-xl mb-6">
             <div class="stat"><div class="stat-title text-xs uppercase">{{ classe }} • Nível 1</div><div class="stat-value font-['Cinzel'] text-xl">{{ nome || 'Personagem' }}</div></div>
@@ -175,7 +169,6 @@
         </div>
       </section>
 
-      <!-- TOAST -->
       <div v-if="aviso" class="toast toast-end toast-bottom z-50">
         <div class="alert bg-[#1b2338] border-[#b68b4d] text-[#f1ebdd] shadow-xl"><span>{{ aviso }}</span></div>
       </div>
