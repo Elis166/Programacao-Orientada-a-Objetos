@@ -1,4 +1,4 @@
-import projeto_final.src.missoes.missao4 as m4
+import src.missoes.missao4 as m4
 
 
 def test_sobrevivencia_persistencia_e_nivel(tmp_path, monkeypatch):
