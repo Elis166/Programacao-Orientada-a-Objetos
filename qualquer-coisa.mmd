@@ -1,0 +1,14 @@
+erDiagram
+    CLIENTE{
+        int id PK
+        string nome
+        string email
+    }
+
+    PEDIDO{
+        int id_pedido PK
+        date data_compra
+        int id_cliente FK
+    }
+
+    CLIENTE ||--|{ PEDIDO: "faz"
