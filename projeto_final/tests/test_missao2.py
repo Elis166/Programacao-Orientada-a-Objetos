@@ -1,5 +1,5 @@
-from projeto_final.src.models.enums import StatusMissao
-from projeto_final.src.missoes.missao2 import MissaoArmario
+from src.models.enums import StatusMissao
+from src.missoes.missao2 import MissaoArmario
 
 
 def test_missao_armario_bloqueado_sem_pistas():

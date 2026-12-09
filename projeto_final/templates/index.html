@@ -1,15 +1,271 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Crônicas de Eldoria</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+      .btn-dourado { background: linear-gradient(110deg, #eed89e, #b68b4d); color: #182033 !important; border-color: #e7cc8a; }
+      .fundo-eldoria { background: linear-gradient(180deg, rgba(6,10,24,.35), rgba(9,12,28,.75)), url("./assets/eldoria-fantasy-background.png") center/cover fixed; }
+    </style>
+  </head>
 
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-</head>
-<body>
-    
-</body>
+  <body class="bg-[#10172a] text-[#f1ebdd] font-['Inter']">
+    <main id="app" class="fundo-eldoria min-h-screen">
+
+      <section v-if="tela === 'menu'" class="hero min-h-screen px-6 text-center">
+        <div class="hero-content flex-col max-w-2xl">
+          <div class="w-16 h-16 mb-4 flex items-center justify-center text-[#dcc58e] border border-[#dcc58e]/40 rotate-45 bg-[#dcc58e]/10"><span class="-rotate-45 text-2xl">✦</span></div>
+          <p class="text-[#c7a96b] text-xs font-bold tracking-widest uppercase">Uma jornada através de Eldoria</p>
+          <h1 class="font-['Cinzel'] text-5xl md:text-6xl uppercase my-3">Crônicas de Eldoria</h1>
+          <p class="text-gray-300 text-lg">Uma aventura de escolhas, desafios e descobertas.</p>
+
+          <div class="flex flex-col gap-3 w-full max-w-sm mt-8">
+            <button @click="novoJogo" class="btn btn-dourado btn-lg uppercase text-xs font-bold">Iniciar jogo →</button>
+            <button :disabled="!telaSalva" @click="irPara(telaSalva)" class="btn btn-neutral btn-lg uppercase text-xs font-bold">Continuar</button>
+            <button @click="avisar('Até a próxima aventura.')" class="btn btn-ghost btn-lg uppercase text-xs font-bold">Sair</button>
+          </div>
+          <div class="divider w-64 mx-auto mt-10 text-xs uppercase opacity-60">RPG • POO</div>
+        </div>
+      </section>
+
+      <section v-else class="container mx-auto max-w-6xl min-h-screen px-6 py-16">
+        <div class="flex justify-between items-center mb-10">
+          <div>
+            <p class="text-[#c7a96b] text-xs font-bold uppercase">{{ topo.sub }}</p>
+            <h2 class="font-['Cinzel'] text-4xl mt-1">{{ topo.titulo }}</h2>
+          </div>
+          <button @click="irPara(topo.voltar)" class="btn btn-ghost text-[#c7a96b] uppercase text-xs">← Voltar</button>
+        </div>
+
+        <div v-if="tela === 'missoes'" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div v-for="(m, i) in missoes" :key="m.num" class="card bg-[#1b2338]/90 border border-[#514937] shadow-xl">
+            <div class="card-body justify-between">
+              <div>
+                <span class="font-['Cinzel'] text-[#b68b4d] font-bold">{{ m.num }}</span>
+                <div class="text-3xl my-4">📖</div>
+                <h3 class="card-title font-['Cinzel'] text-2xl mb-2">{{ m.titulo }}</h3>
+                <p class="text-gray-300">{{ m.desc }}</p>
+              </div>
+              <button @click="escolherMissao(i)" class="btn btn-neutral btn-block mt-6 uppercase text-xs font-bold">Jogar →</button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="tela === 'classes'">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div v-for="c in classes" :key="c.nome" @click="classeSel = c.nome" class="card bg-[#1b2338]/90 border cursor-pointer shadow-xl" :class="classeSel === c.nome ? 'border-[#dcc58e] bg-[#252e45]' : 'border-[#514937]'">
+              <div class="card-body items-center text-center relative">
+                <span v-if="classeSel === c.nome" class="badge bg-[#dcc58e] text-[#182033] font-bold absolute top-4 right-4">✓</span>
+                <div class="text-4xl my-3 text-[#dcc58e]">{{ c.icone }}</div>
+                <h3 class="card-title font-['Cinzel'] text-xl">{{ c.nome }}</h3>
+                <p class="text-gray-300">{{ c.desc }}</p>
+                <div class="badge badge-outline border-[#514937] mt-4 p-3 text-xs uppercase">{{ c.vida }} vida • {{ c.mana }} mana</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card bg-[#1b2338]/90 border border-[#514937] max-w-3xl mx-auto mt-8">
+            <div class="card-body">
+              <label class="label text-[#c7a96b] text-xs font-bold uppercase">Nome do personagem</label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input v-model="nome" type="text" placeholder="Digite seu nome..." maxlength="24" class="input input-bordered w-full bg-[#10172a]" />
+                <button @click="confirmarClasse" class="btn btn-dourado px-8 uppercase text-xs font-bold">Continuar →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="tela === 'desafio'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="card lg:col-span-4 bg-[#1b2338]/90 border border-[#514937] shadow-xl">
+            <div class="card-body items-center justify-center text-center">
+              <div class="w-20 h-20 rounded-full border border-[#dcc58e]/40 flex items-center justify-center text-3xl mb-4">🛡</div>
+              <h3 class="card-title font-['Cinzel'] text-2xl">{{ missao === 0 ? 'O ARMÁRIO' : 'ELDORIA' }}</h3>
+              <p class="text-gray-300 mt-2">{{ missao === 0 ? 'Um móvel antigo esconde enigmas.' : 'Uma vila sob uma antiga maldição.' }}</p>
+            </div>
+          </div>
+
+          <div class="card lg:col-span-8 bg-[#1b2338]/90 border border-[#514937] shadow-xl">
+            <div class="card-body justify-between">
+              <div>
+                <div class="flex justify-between items-center mb-8 text-xs font-bold uppercase">
+                  <span class="text-[#c7a96b]">Desafio {{ idxDesafio + 1 }} de {{ desafios.length }}</span>
+                  <span class="text-error text-base">Vidas: {{ vidas }} ♥</span>
+                </div>
+                <h3 class="font-['Cinzel'] text-2xl mb-3">{{ desafios[idxDesafio].titulo }}</h3>
+                <p class="text-gray-300 text-lg mb-6">{{ desafios[idxDesafio].pergunta }}</p>
+
+                <div class="flex flex-col gap-3">
+                  <button
+                    v-for="(op, i) in desafios[idxDesafio].opcoes" :key="op" :disabled="statusResp !== 'idle'" @click="resp = i"
+                    class="btn btn-lg justify-start gap-4 text-left font-normal normal-case"
+                    :class="{ 'btn-success': statusResp !== 'idle' && i === desafios[idxDesafio].correta, 'btn-error': statusResp === 'errada' && i === resp, 'border-[#dcc58e] bg-[#252e45]': statusResp === 'idle' && resp === i, 'btn-neutral': statusResp === 'idle' && resp !== i }"
+                  >
+                    <span class="badge badge-outline text-[#dcc58e]">{{ ['A', 'B', 'C'][i] }}</span>
+                    <span>{{ op }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-actions justify-between items-center mt-8">
+                <p class="font-semibold" :class="statusResp === 'certa' ? 'text-success' : 'text-error'">
+                  {{ statusResp === 'certa' ? 'Resposta correta!' : statusResp === 'errada' ? 'Resposta errada.' : '' }}
+                </p>
+                <button v-if="statusResp === 'idle'" @click="confirmarResp" class="btn btn-dourado px-8 uppercase text-xs font-bold">Confirmar →</button>
+                <button v-else @click="proximoDesafio" class="btn btn-dourado px-8 uppercase text-xs font-bold">{{ idxDesafio === desafios.length - 1 ? 'Concluir' : 'Próximo' }} →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="tela === 'combate'">
+          <div class="stats stats-vertical md:stats-horizontal w-full bg-[#1b2338]/90 border border-[#514937] shadow-xl mb-6">
+            <div class="stat"><div class="stat-title text-xs uppercase">{{ classe }} • Nível 1</div><div class="stat-value font-['Cinzel'] text-xl">{{ nome || 'Personagem' }}</div></div>
+            <div class="stat"><div class="stat-title text-xs uppercase">Vida</div><div class="stat-value text-lg text-error">{{ vida }}/{{ heroiAtual.vida }}</div></div>
+            <div class="stat"><div class="stat-title text-xs uppercase">Mana</div><div class="stat-value text-lg text-purple-300">{{ mana }}/{{ heroiAtual.mana }}</div></div>
+            <div class="stat"><div class="stat-title text-xs uppercase">Experiência</div><div class="stat-value text-lg text-[#dcc58e]">{{ xp }}/100</div></div>
+            <div class="stat"><div class="stat-title text-xs uppercase">Moedas</div><div class="stat-value text-lg text-[#dcc58e]">0</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="card lg:col-span-8 bg-[#1b2338]/90 border border-[#514937] shadow-xl min-h-[360px]">
+              <div class="card-body justify-between">
+                <p class="text-center text-[#c7a96b] text-xs font-bold uppercase">Área de combate</p>
+                <div class="grid grid-cols-3 items-center text-center my-auto">
+                  <div class="flex flex-col items-center gap-3">
+                    <div class="w-24 h-24 rounded-full border border-[#dcc58e]/40 bg-[#252e45] flex items-center justify-center text-3xl">⚔</div>
+                    <strong class="uppercase">Você</strong>
+                    <progress class="progress progress-error w-32 bg-[#10172a]" :value="vida" :max="heroiAtual.vida"></progress>
+                  </div>
+                  <div class="font-['Cinzel'] text-gray-400 font-bold">VS</div>
+                  <div class="flex flex-col items-center gap-3">
+                    <div class="w-24 h-24 rounded-full border border-error/40 bg-[#252e45] flex items-center justify-center text-3xl">🛡</div>
+                    <strong class="uppercase">Oponente</strong>
+                    <progress class="progress progress-error w-32 bg-[#10172a]" :value="vidaIni" max="100"></progress>
+                  </div>
+                </div>
+                <div></div>
+              </div>
+            </div>
+
+            <div class="card lg:col-span-4 bg-[#1b2338]/90 border border-[#514937] shadow-xl">
+              <div class="card-body justify-between">
+                <div>
+                  <p class="text-[#c7a96b] text-xs font-bold uppercase">Sua vez</p>
+                  <h3 class="card-title font-['Cinzel'] text-2xl mt-1">Escolha uma ação</h3>
+                  <p class="text-gray-300 text-sm my-4">{{ msgTurno }}</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button v-for="a in acoes" :key="a.tipo" @click="atacar(a)" class="btn btn-neutral text-xs uppercase">{{ a.texto }}</button>
+                  </div>
+                </div>
+                <button v-if="vidaIni === 0" @click="irPara('missoes')" class="btn btn-dourado btn-block mt-6 uppercase text-xs font-bold">Voltar às missões →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div v-if="aviso" class="toast toast-end toast-bottom z-50">
+        <div class="alert bg-[#1b2338] border-[#b68b4d] text-[#f1ebdd] shadow-xl"><span>{{ aviso }}</span></div>
+      </div>
+
+    </main>
+
+    <script>
+      Vue.createApp({
+        data() {
+          return {
+            tela: 'menu',
+            telaSalva: sessionStorage.getItem('eldoria-tela'),
+            aviso: '',
+            missao: 0,
+            missoes: [
+              { num: '01', titulo: 'O Armário Misterioso', desc: 'Explore os ambientes e resolva as charadas.', destino: 'desafio' },
+              { num: '02', titulo: 'A Vila dos Amaldiçoados', desc: 'Ajude a vila a quebrar uma antiga maldição.', destino: 'desafio' },
+              { num: '03', titulo: 'Os Jogos da Sobrevivência', desc: 'Enfrente desafios e sobreviva à arena.', destino: 'classes' },
+            ],
+            classeSel: null, classe: 'Guerreiro', nome: '',
+            classes: [
+              { nome: 'Mago', icone: '✦', desc: 'Magia e habilidades especiais.', vida: 100, mana: 100 },
+              { nome: 'Arqueiro', icone: '⌖', desc: 'Precisão e agilidade.', vida: 120, mana: 60 },
+              { nome: 'Guerreiro', icone: '⚔', desc: 'Força e resistência.', vida: 160, mana: 30 },
+            ],
+            idxDesafio: 0, resp: null, statusResp: 'idle', vidas: 3,
+            desafios: [
+              { titulo: 'O Portão Encantado', pergunta: 'O que é um objeto na programação orientada a objetos?', opcoes: ['Uma instância de uma classe.', 'Um comando de repetição.', 'Um arquivo de imagem.'], correta: 0 },
+              { titulo: 'O Salão dos Ecos', pergunta: 'O que uma classe representa na programação orientada a objetos?', opcoes: ['Um modelo para criar objetos.', 'Uma variável sem valor.', 'Um tipo de comentário.'], correta: 0 },
+              { titulo: 'A Câmara do Cristal', pergunta: 'Qual conceito protege os dados internos de um objeto?', opcoes: ['Herança.', 'Encapsulamento.', 'Repetição.'], correta: 1 },
+            ],
+            acoes: [
+              { tipo: 'normal', texto: '⚔ Normal', custo: 0, dano: 16 },
+              { tipo: 'especial', texto: '✦ Especial', custo: 15, dano: 30 },
+              { tipo: 'habilidade', texto: '⚡ Habilidade', custo: 10, dano: 22 },
+              { tipo: 'pocao', texto: '♥ Poção', custo: 0, dano: 0 },
+            ],
+            vida: 160, vidaIni: 100, mana: 30, xp: 0, msgTurno: 'Escolha uma ação.',
+          };
+        },
+        computed: {
+          heroiAtual() { return this.classes.find((c) => c.nome === this.classe); },
+          topo() {
+            const mapa = {
+              missoes: { sub: 'Aventura', titulo: 'Escolha uma missão', voltar: 'menu' },
+              classes: { sub: 'Os Jogos da Sobrevivência', titulo: 'Escolha sua classe', voltar: 'missoes' },
+              desafio: { sub: `Missão ${this.missao + 1}`, titulo: this.missao === 0 ? 'O Armário Misterioso' : 'A Vila dos Amaldiçoados', voltar: 'missoes' },
+              combate: { sub: 'Missão 03', titulo: 'Os Jogos da Sobrevivência', voltar: 'classes' },
+            };
+            return mapa[this.tela];
+          },
+        },
+        methods: {
+          irPara(t) {
+            if (!t) return;
+            this.aviso = ''; this.tela = t;
+            if (t !== 'menu') { sessionStorage.setItem('eldoria-tela', t); this.telaSalva = t; }
+          },
+          avisar(txt) { this.aviso = txt; setTimeout(() => (this.aviso = ''), 3000); },
+          novoJogo() {
+            sessionStorage.removeItem('eldoria-tela');
+            this.telaSalva = this.classeSel = null; this.nome = ''; this.vidas = 3; this.xp = 0;
+            this.irPara('missoes');
+          },
+          escolherMissao(i) {
+            this.missao = i; this.idxDesafio = 0; this.resp = null; this.statusResp = 'idle';
+            this.irPara(this.missoes[i].destino);
+          },
+          confirmarClasse() {
+            if (!this.classeSel) return this.avisar('Escolha uma classe para continuar.');
+            if (!this.nome.trim()) return this.avisar('Digite o nome do personagem.');
+            this.classe = this.classeSel; this.vida = this.heroiAtual.vida; this.mana = this.heroiAtual.mana;
+            this.vidaIni = 100; this.msgTurno = 'Escolha uma ação.';
+            this.irPara('combate');
+          },
+          confirmarResp() {
+            if (this.resp === null) return this.avisar('Escolha uma alternativa.');
+            if (this.resp === this.desafios[this.idxDesafio].correta) this.statusResp = 'certa';
+            else { this.statusResp = 'errada'; this.vidas = Math.max(0, this.vidas - 1); }
+          },
+          proximoDesafio() {
+            if (this.idxDesafio < this.desafios.length - 1) { this.idxDesafio++; this.resp = null; this.statusResp = 'idle'; }
+            else { this.irPara('missoes'); this.avisar('O Cristal da Aurora foi encontrado.'); }
+          },
+          atacar(acao) {
+            if (acao.tipo === 'pocao') {
+              this.vida = Math.min(this.heroiAtual.vida, this.vida + 25);
+              return (this.msgTurno = 'A poção restaurou 25 pontos de vida.');
+            }
+            if (this.mana < acao.custo) return (this.msgTurno = 'Mana insuficiente para esta ação.');
+            this.mana -= acao.custo;
+            this.vidaIni = Math.max(0, this.vidaIni - acao.dano);
+            this.xp = Math.min(100, this.xp + 10);
+            this.msgTurno = this.vidaIni === 0 ? 'Vitória na arena! O oponente foi derrotado.' : `Seu ataque causou ${acao.dano} pontos de dano.`;
+          },
+        },
+      }).mount('#app');
+    </script>
+  </body>
 </html>
